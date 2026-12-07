@@ -142,7 +142,8 @@ GitHub Actions workflow (`.github/workflows/ci.yml`) runs on every push:
 4. Publishes the app
 5. Builds the Docker image
 
-📸 **CI screenshot:** *(Add screenshot of green build here)*
+📸 **CI screenshot:** *(<img width="1240" height="549" alt="image" src="https://github.com/user-attachments/assets/d8652784-9b97-4775-9038-1e77dfd9ad92" />
+)*
 
 ---
 
