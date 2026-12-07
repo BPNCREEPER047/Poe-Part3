@@ -1,0 +1,43 @@
+name: RaceDay MVC CI
+
+on:
+  push:
+    branches: [ main, master, part3 ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  build:
+    name: Build & Validate
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Restore dependencies
+        run: dotnet restore RaceDay.MVC/RaceDay.MVC.csproj
+
+      - name: Build project
+        run: dotnet build RaceDay.MVC/RaceDay.MVC.csproj --no-restore -c Release
+
+      - name: Verify project structure
+        run: |
+          echo "Checking required files..."
+          test -f Dockerfile && echo "✅ Dockerfile present" || (echo "❌ Dockerfile missing" && exit 1)
+          test -f README.md && echo "✅ README.md present" || (echo "❌ README.md missing" && exit 1)
+          test -d RaceDay.MVC/Controllers && echo "✅ Controllers folder present" || exit 1
+          test -d RaceDay.MVC/Views && echo "✅ Views folder present" || exit 1
+          test -f RaceDay.MVC/Program.cs && echo "✅ Program.cs present" || exit 1
+          echo "All checks passed ✅"
+
+      - name: Publish (verify release build)
+        run: dotnet publish RaceDay.MVC/RaceDay.MVC.csproj -c Release -o ./publish --no-restore
+
+      - name: Build Docker image
+        run: docker build -t raceday-mvc:ci .
